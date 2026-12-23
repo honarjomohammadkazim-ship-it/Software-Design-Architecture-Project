@@ -150,7 +150,7 @@ test('Reserved stock cannot be moved or adjusted away', () => {
   balance();
 });
 
-test('A shelf refuses the wrong storage class and too many units', () => {
+test('A shelf refuses the wrong storage class, too many units and heavy goods up high', () => {
   const g = newGoods('COLD-1', { storageClass: 'cold' });
   receive([{ goodsId: g, qty: 5 }]);
   const s = inventory.stockRows({ goodsId: g })[0];
@@ -158,6 +158,11 @@ test('A shelf refuses the wrong storage class and too many units', () => {
   assert.throws(() => inventory.transfer(keeper, { lotId: s.lot_id, fromId: s.location_id, toId: warm.id, qty: 1 }), /needs cold storage/);
   assert.throws(() => receive([{ goodsId: g, qty: 100_000 }]), { status: 507 });
   balance();
+  const heavy = newGoods('HEAVY-1', { kg: 32 });
+  receive([{ goodsId: heavy, qty: 5 }]);
+  const h = inventory.stockRows({ goodsId: heavy })[0];
+  const high = one("SELECT id FROM tw_locations WHERE kind = 'storage' AND storage_class = 'ambient' AND level = 3").id;
+  assert.throws(() => inventory.transfer(keeper, { lotId: h.lot_id, fromId: h.location_id, toId: high, qty: 1 }), /level 1 or 2/);
 });
 
 test('Picking the wrong shelf or packing a wrong quantity is refused', () => {

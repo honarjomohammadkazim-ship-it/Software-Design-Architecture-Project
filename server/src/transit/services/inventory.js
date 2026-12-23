@@ -4,6 +4,7 @@ import { one, all, run, insert, update } from '../../db.js';
 import { httpError } from '../../flow.js';
 import { now, localDay } from '../domain/clock.js';
 import { publish } from '../domain/events.js';
+import { canLift } from '../domain/strategies.js';
 import { find, nextCode, unitOfWork } from './common.js';
 
 const label = (lotId, locationId) => one(`SELECT g.name, g.unit, t.lot_no, l.code FROM tw_lots t JOIN tw_goods g ON g.id = t.goods_id, tw_locations l
@@ -52,6 +53,7 @@ export function assertFits(locationId, goodsId, qty) {
   const goods = find('tw_goods', goodsId, 'Product');
   if (loc.kind !== 'storage' || !loc.active) throw httpError(400, `${loc.code} is not a storage shelf.`);
   if (loc.storage_class !== goods.storage_class) throw httpError(409, `${goods.name} needs ${goods.storage_class} storage; ${loc.code} is ${loc.storage_class}.`);
+  if (!canLift(goods.kg, loc.level)) throw httpError(409, `${goods.name} weighs ${goods.kg} kg a unit. Use level 1 or 2.`);
   const shelf = openShelves(goods.storage_class).find((l) => l.id === loc.id);
   if (!shelf || shelf.free < qty) throw httpError(409, `${loc.code} has room for ${shelf?.free || 0} more, not ${qty}.`);
   return loc;

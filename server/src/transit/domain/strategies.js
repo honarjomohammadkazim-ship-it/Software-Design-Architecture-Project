@@ -22,14 +22,16 @@ export const allocation = {
   fifo: (stock, qty) => fill([...stock].sort((a, b) => byDate(a.received_at, b.received_at) || b.free - a.free), qty),
 };
 
+/** Goods over 25 kg a unit only go to the two lowest levels, whoever chooses the shelf. */
+export const canLift = (kg, level) => kg <= 25 || level <= 2;
+
 export const putaway = {
   /**
    * Put a lot next to its own goods first, then in empty bays close to the dock and low down.
-   * Heavy goods (over 25 kg a unit) only go to the two lowest levels.
    */
   consolidate: (locations, qty, { goodsId, kg }) => fill(
     locations
-      .filter((l) => kg <= 25 || l.level <= 2)
+      .filter((l) => canLift(kg, l.level))
       .sort((a, b) => (b.goods_ids.includes(goodsId) - a.goods_ids.includes(goodsId))
         || (a.used > 0) - (b.used > 0)
         || a.bay - b.bay || a.level - b.level || (a.code < b.code ? -1 : 1)),
