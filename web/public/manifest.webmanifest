@@ -1,0 +1,17 @@
+{
+  "name": "Buy Easy: trade and transit warehouse",
+  "short_name": "Buy Easy",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#eef1ef",
+  "theme_color": "#13202b",
+  "icons": [
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "shortcuts": [
+    { "name": "Floor work", "url": "/transit/floor" },
+    { "name": "Track a shipment", "url": "/track" }
+  ]
+}

@@ -1,0 +1,48 @@
+name: checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: server/package-lock.json }
+      - run: npm ci
+        working-directory: server
+      - run: npm test
+        working-directory: server
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: npm ci && npx eslint . --quiet && npm run build
+        working-directory: web
+      - uses: actions/upload-artifact@v4
+        with: { name: web-dist, path: web/dist }
+  browser:
+    needs: [server, web]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with: { name: web-dist, path: web/dist }
+      - run: npm ci
+        working-directory: server
+      - run: npm install && npx playwright install --with-deps chromium
+        working-directory: e2e
+      - name: 500 packages, Shanghai to Beijing
+        run: |
+          (cd server && SIM_ENABLED=false node --no-warnings src/index.js > /tmp/server.log 2>&1 &)
+          for i in $(seq 60); do curl -sf http://localhost:4000/ > /dev/null && break; sleep 1; done
+          cd e2e && npm test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: browser-test-screens, path: e2e/results }

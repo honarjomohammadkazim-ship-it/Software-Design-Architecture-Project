@@ -1,0 +1,17 @@
+node_modules/
+dist/
+build/
+server/data/
+server/uploads/
+.env
+*.keystore
+*.jks
+mobile/android-shell/build/
+mobile/android-shell/*.keystore
+web/android/local.properties
+web/android/app/src/main/assets/public/
+web/android/.gradle/
+web/android/app/build/
+e2e/results/
+web/android/build/
+*.apk

@@ -1,0 +1,7 @@
+{
+  "appId": "com.globaltrade.buyeasy",
+  "appName": "Buy Easy",
+  "webDir": "dist",
+  "server": { "androidScheme": "http", "cleartext": true },
+  "android": { "allowMixedContent": true, "backgroundColor": "#13202b" }
+}
